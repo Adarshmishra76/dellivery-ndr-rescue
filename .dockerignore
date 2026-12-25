@@ -1,0 +1,17 @@
+.git
+**/.env
+**/.env.*
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/*.db
+**/*.sqlite*
+**/*.log
+**/*.jsonl
+**/*.zip
+**/*.dat
+**/pilot-pack
+docs

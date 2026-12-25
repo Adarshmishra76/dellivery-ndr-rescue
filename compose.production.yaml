@@ -1,0 +1,50 @@
+# Private data services; only the app's HTTP port on loopback for local verification.
+# Use an HTTPS-terminating reverse proxy or managed web service for internet access.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ndr
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ndr_rescue
+    volumes:
+      - ndr9_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U ndr -d ndr_rescue"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server","--appendonly","yes"]
+    volumes:
+      - ndr9_redis:/data
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  web:
+    build: .
+    env_file: backend/.env
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://ndr:${POSTGRES_PASSWORD}@postgres:5432/ndr_rescue
+      REDIS_URL: redis://redis:6379/0
+      ALLOWED_ORIGINS: ""
+      FRONTEND_DIR: /app/ui
+      SERVE_FRONTEND: "true"
+      ENABLE_RECOVERY_WORKER: "true"
+      PORT: "8000"
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  ndr9_pg:
+  ndr9_redis:

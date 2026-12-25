@@ -1,0 +1,153 @@
+{
+  "info": {
+    "name": "Dellivery Phase 5 \u2014 Customer Chat",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use only a private isolated sandbox and local secret variables. Never export actual access codes or keys."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "tenant",
+      "value": "pilot"
+    },
+    {
+      "key": "ops_key",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "conversation_id",
+      "value": ""
+    },
+    {
+      "key": "customer_token",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "version",
+      "value": "0"
+    },
+    {
+      "key": "message_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Issue or rotate code",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/conversations/{{conversation_id}}/customer-access"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Issued',()=>pm.response.to.have.status(200));",
+              "if(pm.response.code===200) pm.environment.set('customer_token',pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read conversation",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/customer/chat?after=0&limit=100"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===200)pm.collectionVariables.set('version',String(pm.response.json().version));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send message",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/customer/messages",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Tomorrow evening\",\n  \"client_message_id\": \"{{$guid}}\",\n  \"expected_version\": \"{{version}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "STOP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/customer/messages",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"STOP\",\n  \"client_message_id\": \"{{$guid}}\",\n  \"expected_version\": \"{{version}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Revoke",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/conversations/{{conversation_id}}/customer-access/revoke"
+      }
+    }
+  ]
+}

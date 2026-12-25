@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "Dellivery NDR Rescue Phase 7 \u2014 Quality",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use private environment credentials. List brand policies first; explicitly review the selected brand and new allowed actions before saving."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "tenant",
+      "value": "pilot"
+    },
+    {
+      "key": "ops_key",
+      "value": ""
+    },
+    {
+      "key": "brand",
+      "value": ""
+    },
+    {
+      "key": "brand_version",
+      "value": "0"
+    }
+  ],
+  "item": [
+    {
+      "name": "List brand policies",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/brands"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code===200 && pm.response.json().data.length) {",
+              "const b=pm.response.json().data[0]; pm.environment.set('brand',b.brand); pm.environment.set('brand_version',b.version);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update chosen brand policy",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/brands",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"{{brand}}\",\n  \"expected_version\": {{brand_version}},\n  \"tone\": \"formal\",\n  \"allowed_actions\": [\n    \"reattempt\",\n    \"address_update\",\n    \"opt_out\"\n  ],\n  \"languages\": [\n    \"en\",\n    \"hi\",\n    \"hinglish\",\n    \"ta\"\n  ],\n  \"enabled\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "List saved offline evaluation runs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/evaluations"
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite*
+*.log
+.coverage
+htmlcov/
+pilot-pack/
+*.zip
+node_modules/
+dist/
+*.tsbuildinfo
+playwright-report/
+test-results/
+# Never commit the raw competition data, private state or credentials.
+*.jsonl
+*.dat
+*.pem
+*.key
+datasets/
+secrets/

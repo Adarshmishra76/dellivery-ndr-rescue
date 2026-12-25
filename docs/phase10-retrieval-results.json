@@ -1,0 +1,65 @@
+{
+  "mode": "synthetic_local_retrieval_not_hidden_or_official",
+  "overall": {
+    "queries": 24,
+    "positive_queries": 20,
+    "top1": 20,
+    "recall_at_5": 20,
+    "reciprocal_rank_sum": 20.0,
+    "negative_queries": 4,
+    "correct_abstentions": 4,
+    "top1_accuracy": 1.0,
+    "recall_at_5_rate": 1.0,
+    "mrr": 1.0
+  },
+  "by_language": {
+    "en": {
+      "queries": 6,
+      "positive_queries": 5,
+      "top1": 5,
+      "recall_at_5": 5,
+      "reciprocal_rank_sum": 5.0,
+      "negative_queries": 1,
+      "correct_abstentions": 1,
+      "top1_accuracy": 1.0,
+      "recall_at_5_rate": 1.0,
+      "mrr": 1.0
+    },
+    "hi": {
+      "queries": 6,
+      "positive_queries": 5,
+      "top1": 5,
+      "recall_at_5": 5,
+      "reciprocal_rank_sum": 5.0,
+      "negative_queries": 1,
+      "correct_abstentions": 1,
+      "top1_accuracy": 1.0,
+      "recall_at_5_rate": 1.0,
+      "mrr": 1.0
+    },
+    "hinglish": {
+      "queries": 6,
+      "positive_queries": 5,
+      "top1": 5,
+      "recall_at_5": 5,
+      "reciprocal_rank_sum": 5.0,
+      "negative_queries": 1,
+      "correct_abstentions": 1,
+      "top1_accuracy": 1.0,
+      "recall_at_5_rate": 1.0,
+      "mrr": 1.0
+    },
+    "ta": {
+      "queries": 6,
+      "positive_queries": 5,
+      "top1": 5,
+      "recall_at_5": 5,
+      "reciprocal_rank_sum": 5.0,
+      "negative_queries": 1,
+      "correct_abstentions": 1,
+      "top1_accuracy": 1.0,
+      "recall_at_5_rate": 1.0,
+      "mrr": 1.0
+    }
+  }
+}

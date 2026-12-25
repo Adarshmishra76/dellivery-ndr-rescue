@@ -1,0 +1,225 @@
+{
+  "info": {
+    "name": "Dellivery NDR Rescue Phase 3 - isolated sandbox only",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Private ops key and owned synthetic sandbox; manual write flag defaults false. Set current confirmation version and valid IST date."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "tenant",
+      "value": "pilot"
+    },
+    {
+      "key": "ops_key",
+      "value": ""
+    },
+    {
+      "key": "awb",
+      "value": ""
+    },
+    {
+      "key": "conversation_id",
+      "value": ""
+    },
+    {
+      "key": "operation_id",
+      "value": ""
+    },
+    {
+      "key": "delivery_date",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Single AWB ingest",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/tms/ingest-awb",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"awb\": \"{{awb}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Sync authoritative state",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/tms/sync",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"awb\": \"{{awb}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "List conversations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/conversations"
+      }
+    },
+    {
+      "name": "Confirmed re-attempt (sandbox writes flag required)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/tms/conversations/{{conversation_id}}/operations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"reattempt\",\n  \"confirmation_version\": 0,\n  \"confirmed\": true,\n  \"payload\": {\n    \"date\": \"{{delivery_date}}\",\n    \"slot\": \"evening\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "if (body.operation_id) pm.collectionVariables.set(\"operation_id\",body.operation_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operation status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/tms/operations/{{operation_id}}"
+      }
+    },
+    {
+      "name": "Retry exact operation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/tms/operations/{{operation_id}}/retry"
+      }
+    },
+    {
+      "name": "Shipment timeline",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/shipments/{{awb}}/timeline"
+      }
+    }
+  ]
+}

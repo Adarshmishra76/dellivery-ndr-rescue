@@ -1,0 +1,262 @@
+{
+  "info": {
+    "name": "Dellivery NDR Rescue AI - Phase 2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Local synthetic fixture only. Enter the private ops key as a local variable; never export populated credentials."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "ops_key",
+      "value": ""
+    },
+    {
+      "key": "tenant",
+      "value": "demo"
+    },
+    {
+      "key": "conversation_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Liveness",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health/live"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Readiness",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health/ready"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shipments - page 1",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/shipments?per_page=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Address issues",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/shipments?reason=ADDRESS_ISSUE"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shipment detail",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/shipments/DEMO-AWB-001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeline",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/shipments/DEMO-AWB-001/timeline"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Conversations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/conversations?state=NEW"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "const rows = pm.response.json().data; if (rows.length) pm.collectionVariables.set(\"conversation_id\", rows[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Conversation detail",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/conversations/{{conversation_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Summary",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/summary"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

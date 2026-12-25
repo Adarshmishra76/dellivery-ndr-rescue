@@ -1,0 +1,367 @@
+{
+  "info": {
+    "name": "Dellivery NDR Rescue Phase 6 \u2014 Ops",
+    "description": "Set private environment values; only run writes against your own authorized tenant. Choose a nonterminal case with no active operation for takeover/resume. The first list request suggests a case; review its state before using it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "tenant",
+      "value": "pilot"
+    },
+    {
+      "key": "ops_key",
+      "value": ""
+    },
+    {
+      "key": "case_id",
+      "value": ""
+    },
+    {
+      "key": "case_version",
+      "value": "0"
+    },
+    {
+      "key": "operation_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 List worklist",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/worklist?page=1&per_page=20"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const rows = pm.response.json().data;",
+              "  if (rows.length) pm.environment.set(\"case_id\", rows[0].id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Filter worklist",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/worklist?reason=ADDRESS_ISSUE&source_status=open"
+      }
+    },
+    {
+      "name": "03 Metrics",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/metrics?days=all"
+      }
+    },
+    {
+      "name": "04 Case detail (capture version)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/worklist/{{case_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) pm.environment.set(\"case_version\", pm.response.json().case.version);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Takeover",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/worklist/{{case_id}}/takeover",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"expected_version\": {{case_version}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) pm.environment.set(\"case_version\", pm.response.json().version);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Human reply",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/worklist/{{case_id}}/messages",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"expected_version\": {{case_version}}, \"client_message_id\": \"{{$guid}}\", \"text\": \"Hello, I can review your delivery request.\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "07 Refresh case version",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/worklist/{{case_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) pm.environment.set(\"case_version\", pm.response.json().case.version);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Resume agent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/worklist/{{case_id}}/resume",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"expected_version\": {{case_version}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) pm.environment.set(\"case_version\", pm.response.json().version);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Timeline history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/worklist/{{case_id}}/history?kind=timeline&limit=50"
+      }
+    },
+    {
+      "name": "10 Sync case (authorized sandbox)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/worklist/{{case_id}}/sync"
+      }
+    },
+    {
+      "name": "11 Operation ledger",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/operations?page=1&per_page=20"
+      }
+    },
+    {
+      "name": "12 Unknown operations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/operations?state=UNKNOWN"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              " const rows = pm.response.json().data;",
+              " if (rows.length) pm.environment.set(\"operation_id\", rows[0].id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Reconcile existing operation (sandbox flag only)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/operations/{{operation_id}}/reconcile"
+      }
+    }
+  ]
+}

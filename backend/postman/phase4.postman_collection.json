@@ -1,0 +1,157 @@
+{
+  "info": {
+    "name": "Dellivery Rescue Phase 4 \u2014 Evaluation API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use an isolated TMS sandbox. Supply the credential as a local secret; do not export it."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "awb",
+      "value": ""
+    },
+    {
+      "key": "tms_api_key",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "conversation_id",
+      "value": ""
+    },
+    {
+      "key": "delivery_request",
+      "value": "Tomorrow evening"
+    }
+  ],
+  "item": [
+    {
+      "name": "Start",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/eval/conversations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"awb\": \"{{awb}}\",\n  \"tms_api_key\": \"{{tms_api_key}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Exact contract', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.keys('conversation_id','messages'); });",
+              "if (pm.response.code === 200) pm.collectionVariables.set('conversation_id',pm.response.json().conversation_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Propose date/slot",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/eval/conversations/{{conversation_id}}/messages",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"{{delivery_request}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Confirm",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/eval/conversations/{{conversation_id}}/messages",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Yes, correct\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Repeat confirmation \u2014 no new write",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/eval/conversations/{{conversation_id}}/messages",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Yes, correct\"\n}"
+        }
+      }
+    },
+    {
+      "name": "STOP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/eval/conversations/{{conversation_id}}/messages",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"STOP\"\n}"
+        }
+      }
+    },
+    {
+      "name": "After STOP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/eval/conversations/{{conversation_id}}/messages",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Hello\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('No subsequent reply', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().messages).to.have.length(0); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "info": {
+    "name": "Dellivery NDR Rescue Phase 8 — sandbox bonus",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Virtual browser calls only. Use private variables and authorized synthetic conversations. Use the invitation ID and current expected_version from the chat snapshot."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "tenant",
+      "value": "pilot"
+    },
+    {
+      "key": "ops_key",
+      "value": ""
+    },
+    {
+      "key": "customer_token",
+      "value": ""
+    },
+    {
+      "key": "call_id",
+      "value": ""
+    },
+    {
+      "key": "expected_version",
+      "value": "0"
+    },
+    {
+      "key": "operation_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Check chat and invitation",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/customer/chat"
+      }
+    },
+    {
+      "name": "Advisory PIN check",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/customer/pincode",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pincode\": \"११०००१\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Virtual voice ledger",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/voice?status=RINGING"
+      }
+    },
+    {
+      "name": "Choose continue chat",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/customer/voice/{{call_id}}/respond",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"continue_chat\",\n  \"expected_version\": {{expected_version}}\n}"
+        }
+      }
+    },
+    {
+      "name": "Choose human operator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/customer/voice/{{call_id}}/respond",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"human\",\n  \"expected_version\": {{expected_version}}\n}"
+        }
+      }
+    },
+    {
+      "name": "STOP (suppresses messages; irreversible for this demo case)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/customer/voice/{{call_id}}/respond",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"stop\",\n  \"expected_version\": {{expected_version}}\n}"
+        }
+      }
+    },
+    {
+      "name": "Uncertain operations and recovery schedules",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/operations?state=UNKNOWN"
+      }
+    },
+    {
+      "name": "Reconcile existing operation if enabled",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Ops-Key",
+            "value": "{{ops_key}}"
+          },
+          {
+            "key": "X-Tenant",
+            "value": "{{tenant}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ops/operations/{{operation_id}}/reconcile",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    }
+  ]
+}
