@@ -1,8 +1,0 @@
-{
-  "backend_postgresql_redis": {"passed": 79, "skipped": 1, "skip_reason": "optional private pilot dataset not present", "phase5_new_tests": 5},
-  "frontend_vitest": {"passed": 6},
-  "typescript_vite_production_build": "passed",
-  "alembic": {"schema_check": "passed", "upgrade_downgrade_reupgrade": "passed"},
-  "chromium_browser_smoke": {"result": "passed", "mock_tms": true, "desktop": "1440x900", "mobile": "390x844", "checks": ["private access", "chat history", "explicit confirmation", "verified reschedule", "reload", "STOP", "Hindi chat", "mobile shipment details", "no horizontal overflow"]},
-  "limitations": ["No live TMS writes in this phase; Phase 4 verified one in an isolated sandbox", "Gemini API not called", "No public deployment"]
-}

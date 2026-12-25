@@ -1,7 +1,0 @@
-{
-  "phase": 6,
-  "backend": {"passed": 86, "skipped": 1, "warning_count": 1, "database": "PostgreSQL", "rate_limit_store": "Redis", "new_ops_tests": 7, "skip_reason": "Optional private pilot JSONL replay not provided in test run"},
-  "frontend": {"passed": 12, "new_ops_tests": 6, "production_build": "passed"},
-  "browser": {"result": "passed", "browser": "headless Chromium", "frontend": "production bundle", "backend": "actual FastAPI routes", "database": "isolated SQLite fixture", "tms": "synthetic ReplayTMS", "checks": ["filter", "takeover", "customer-visible human reply", "human ownership", "fresh confirmation after resume", "verified timeline", "guarded ledger reconcile", "responsive mobile"]},
-  "limitations": ["No new actual Gemini API or live external TMS write used in the Phase 6 verification", "No hosted deployment", "No claimed competition hidden-test scores"]
-}
