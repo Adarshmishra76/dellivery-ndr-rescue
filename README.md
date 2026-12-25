@@ -158,12 +158,13 @@ npm test
 npm run build
 ```
 
-See [Phase 8 walkthrough](docs/phase8-walkthrough.md), [aggregate replay](docs/phase8-evaluation-results.json), [verification results](docs/phase8-test-results.json), and `backend/postman/phase8.postman_collection.json`. Public submission, internet-facing hosting and genuinely outbound telephony remain outside this phase.
+
+
 
 
 ## deployment and submission
 
-One Docker image builds the React UI and serves it with FastAPI on the same origin. A separate, private PostgreSQL and Redis instance are required; the public service must terminate HTTPS. See [Phase 9 production runbook](docs/phase9-deployment.md) and [submission checklist](docs/submission-checklist.md). Do not expose PostgreSQL or Redis ports to the internet.
+One Docker image builds the React UI and serves it with FastAPI on the same origin. A separate, private PostgreSQL and Redis instance are required; the public service must terminate HTTPS. Do not expose PostgreSQL or Redis ports to the internet.
 
 For local Docker integration (no public deployment), generate or retain private backend/.env and use:
 
@@ -181,7 +182,7 @@ The deployment start command runs Alembic automatically under a PostgreSQL advis
 
 ##  local retrieval-augmented knowledge
 
-See [Phase 10 walkthrough](docs/phase10-rag-walkthrough.md). No new model service,
+See. No new model service,
 model download or dependency is required. Upgrade the existing database with
 `alembic upgrade head`, restart both processes and select **Knowledge base** in /ops.
 Use the **demo** or your authorized sandbox tenant. Start with a search like
