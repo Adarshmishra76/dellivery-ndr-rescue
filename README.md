@@ -1,4 +1,4 @@
-# Dellivery NDR Rescue AI — Phase 10
+# Dellivery NDR Rescue AI 
 
 Cumulative India AI Open FDE project: discovery, FastAPI/PostgreSQL/Redis foundation, robust sandbox TMS, multilingual agent, original customer chat, operator workbench, offline evaluation, cost modeling, brand configuration, a virtual voice sandbox, native-script flows, PIN validation and scheduled failure recovery. Phase 9 adds production deployment configuration, same-origin frontend serving, readiness and security controls, recovery workers and CI. Phase 10 adds a local hybrid multilingual knowledge base, source-grounded policy FAQ responses, operator search/edit, and versioned retrieval caching. A public evaluator URL has not yet been provisioned.
 
@@ -52,7 +52,7 @@ python -m app.tms.cli worker --tenant pilot --include-closed
 
 Sign in with tenant `pilot` and OPS_API_KEY. Open a case, issue a private customer access code, and open the chat in another tab with that code. Take over the case, send a human reply, resume the agent. The customer must freshly confirm any proposed delivery change after resume. Timeline and operations ledger show the verified outcome. Codes are bearer capabilities: deliver privately, never commit or log them. There is no automated outbound WhatsApp service.
 
-## Phase 6 endpoints
+##  endpoints
 
 All require X-Ops-Key and X-Tenant.
 
@@ -82,7 +82,7 @@ npm test
 npm run build
 ```
 
-Phase 6 verified: 86 backend tests passed on PostgreSQL/Redis, 1 optional private replay skipped, 12 frontend tests passed, TypeScript/Vite production build passed. A Chromium browser smoke test also passed using the built React UI, actual FastAPI routes, an isolated SQLite fixture and mock TMS. No new actual Gemini or live TMS writes were used in that Phase 6 test. See docs/phase6-test-results.json.
+Phase  verified: 86 backend tests passed on PostgreSQL/Redis, 1 optional private replay skipped, 12 frontend tests passed, TypeScript/Vite production build passed. A Chromium browser smoke test also passed using the built React UI, actual FastAPI routes, an isolated SQLite fixture and mock TMS. No new actual Gemini or live TMS writes were used in that Phase 6 test. See docs/phase6-test-results.json.
 
 ## Documentation
 
@@ -97,7 +97,7 @@ Phase 6 verified: 86 backend tests passed on PostgreSQL/Redis, 1 optional privat
 Operator access uses a development-only shared key, scoped tenant queries, and in-memory credentials (no persistent browser key storage). A real rollout needs individual identities, tenant memberships/RBAC, secure sessions, rate/abuse limits, TLS, customer identity validation and access audit. Chat is encrypted at rest; authorized messages are decrypted for display. No real customer data, .env, local databases, secrets, raw pilot logs or tokens belong in a public repo. Metrics measure conversation cases and verified rescue actions, not successful delivery or an experimentally established reduction in RTO. Human chat does not directly mutate delivery data. Reconciliation of possibly committed writes is required before resuming.
 
 
-## Phase 7: evaluation and brand policies
+ evaluation and brand policies
 
 Download the official private pilot pack from the contest problem statement; extract it outside the public repository. From backend (with the virtual environment activated):
 
@@ -120,14 +120,14 @@ New endpoints:
 - GET /api/ops/brands — observed and configured brands for tenant.
 - POST /api/ops/brands — versioned finite brand policy update with private ops auth.
 
-Phase 7 results and reproduction: docs/phase7-walkthrough.md, docs/phase7-evaluation-results.json, docs/phase7-test-results.json. Previous Phase 6 test results above describe the earlier checkpoint, not the new test totals. Do not commit the raw official pilot pack, credential files, databases, private tokens, or real customer logs. Public deployment and production identity/RBAC remain future work.
-
-### Phase 7 verification summary
-
-97 cumulative backend tests passed on PostgreSQL and Redis, including the optional full 2,000-event official ingestion and re-poll test. Alembic upgrade/check/downgrade passed. All 16 frontend tests passed and the production build passed. The Phase 7 Chromium smoke verified the evaluation report, brand policy persistence, immutable opt-out and responsive mobile layout. The final official 300-case offline replay achieved 300/300 strict outcomes, 183 correct verified rescue-action proxies, and estimated ₹0.93 per proxy at the example rates. No real delivery outcome, hidden score or live Gemini/TMS spending was measured.
 
 
-## Phase 8: virtual voice, pincode validation and recovery
+###  verification summary
+
+97 cumulative backend tests passed on PostgreSQL and Redis, including the optional full 2,000-event official ingestion and re-poll test. Alembic upgrade/check/downgrade passed. All 16 frontend tests passed and the production build passed. The  Chromium smoke verified the evaluation report, brand policy persistence, immutable opt-out and responsive mobile layout. The final official 300-case offline replay achieved 300/300 strict outcomes, 183 correct verified rescue-action proxies, and estimated ₹0.93 per proxy at the example rates. No real delivery outcome, hidden score or live Gemini/TMS spending was measured.
+
+
+ virtual voice, pincode validation and recovery
 
 **Voice is a browser simulation only.** No external calls or recordings. The optional English sample is prerecorded; Hindi/Tamil/Hinglish prompts are text. The sandbox flag is false by default; only enable for an authorized demo.
 
@@ -161,7 +161,7 @@ npm run build
 See [Phase 8 walkthrough](docs/phase8-walkthrough.md), [aggregate replay](docs/phase8-evaluation-results.json), [verification results](docs/phase8-test-results.json), and `backend/postman/phase8.postman_collection.json`. Public submission, internet-facing hosting and genuinely outbound telephony remain outside this phase.
 
 
-## Phase 9 — deployment and submission
+## deployment and submission
 
 One Docker image builds the React UI and serves it with FastAPI on the same origin. A separate, private PostgreSQL and Redis instance are required; the public service must terminate HTTPS. See [Phase 9 production runbook](docs/phase9-deployment.md) and [submission checklist](docs/submission-checklist.md). Do not expose PostgreSQL or Redis ports to the internet.
 
@@ -179,7 +179,7 @@ Readiness checks both schema revision 0007 and Redis. Backfill/recovery is enabl
 The deployment start command runs Alembic automatically under a PostgreSQL advisory lock, checks infrastructure, and starts Uvicorn. Single replica recommended for the pilot; production scale and HA are not certified. Do not deploy directly from a raw dataset folder. The CI workflow uses disposable services with synthetic tests; the authorized raw pilot JSONL is excluded from public source and public CI.
 
 
-## Phase 10 — local retrieval-augmented knowledge
+##  local retrieval-augmented knowledge
 
 See [Phase 10 walkthrough](docs/phase10-rag-walkthrough.md). No new model service,
 model download or dependency is required. Upgrade the existing database with
