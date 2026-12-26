@@ -1,0 +1,69 @@
+services:
+  - type: web
+    name: dellivery-ndr-rescue
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health/ready
+
+    envVars:
+      - key: APP_ENV
+        value: production
+
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ndr-rescue-db
+          property: connectionString
+
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: ndr-rescue-redis
+          property: connectionString
+
+      - key: OPS_API_KEY
+        generateValue: true
+
+      - key: PII_HMAC_SECRET
+        generateValue: true
+
+      - key: PII_ENCRYPTION_KEY
+        sync: false
+
+      - key: SERVE_FRONTEND
+        value: "true"
+
+      - key: FRONTEND_DIR
+        value: /app/ui
+
+      - key: ENABLE_RECOVERY_WORKER
+        value: "true"
+
+      - key: ENABLE_AGENT_REMINDERS
+        value: "true"
+
+      - key: ENABLE_EVAL_HOOKS
+        value: "true"
+
+      - key: ENABLE_TMS_OPS_WRITES
+        value: "false"
+
+      - key: ENABLE_VOICE_SANDBOX
+        value: "false"
+
+  - type: keyvalue
+    name: ndr-rescue-redis
+    plan: free
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+
+databases:
+  - name: ndr-rescue-db
+    databaseName: ndr_rescue
+    plan: free
+    region: singapore
+    ipAllowList: []
+    
