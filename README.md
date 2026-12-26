@@ -220,5 +220,5 @@ API contract is unchanged.
 
 Docker, Render, FastAPI, React, PostgreSQL and Redis.
 
-tenant slug=  
+tenant slug=  eval-5ee0167dcf7ad2c7b3ebfb807be4e7b072dd0b05
 login =aYU6t_tspbwnmUIJDcqEqJw4cpzqInmB6iOHrQiRrAc
