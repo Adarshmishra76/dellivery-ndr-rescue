@@ -197,3 +197,28 @@ installation (and SQLite tests). No pgvector extension is required or claimed.
 Operator-entered references are not sent to customers. Live hosted-model calls
 are disabled; the historical intent adapter is mock-only. The official evaluator
 API contract is unchanged.
+
+
+
+## Live Deployment
+
+- Customer Chat:
+  https://dellivery-ndr-rescue-7q1e.onrender.com/
+
+- Operations Dashboard:
+  https://dellivery-ndr-rescue-7q1e.onrender.com/ops
+
+- Health Check:
+  https://dellivery-ndr-rescue-7q1e.onrender.com/health/ready
+
+## Evaluation APIs
+
+- POST /api/eval/conversations
+- POST /api/eval/conversations/{id}/messages
+
+## Deployment Stack
+
+Docker, Render, FastAPI, React, PostgreSQL and Redis.
+
+tenant slug=  
+login =aYU6t_tspbwnmUIJDcqEqJw4cpzqInmB6iOHrQiRrAc
